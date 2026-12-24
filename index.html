@@ -13,7 +13,6 @@
       --accent: #b85d2b;
       --accent-ink: #ffffff;
       --line: #e4dfd5;
-      --ok: #2e7d5b;
     }
     * { box-sizing: border-box; }
     body {
@@ -22,7 +21,6 @@
       background: var(--bg);
       color: var(--ink);
     }
-    /* Password Gate */
     #lock-screen {
       position: fixed;
       inset: 0;
@@ -64,8 +62,6 @@
     .btn-primary { background: var(--accent); color: var(--accent-ink); width: 100%; }
     .btn-ghost { background: transparent; border: 1px solid var(--line); color: var(--ink); }
     .err { color: #b42318; font-size: 13px; min-height: 18px; margin-bottom: 8px; }
-
-    /* App Layout */
     #app { display: none; max-width: 1180px; margin: 0 auto; padding: 20px 16px 100px; }
     header {
       display: flex;
@@ -88,7 +84,6 @@
       font-size: 14px;
     }
     .cat-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-
     .layout { display: grid; grid-template-columns: 1fr 320px; gap: 20px; align-items: start; }
     @media (max-width: 860px) {
       .layout { grid-template-columns: 1fr; }
@@ -122,7 +117,6 @@
     .qty-row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
     .qty-ctrl { display: flex; align-items: center; gap: 8px; }
     .qty-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); cursor: pointer; font-weight: 700; }
-
     .cart-panel {
       background: var(--card);
       border: 1px solid var(--line);
@@ -135,8 +129,6 @@
     .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
     textarea.note { width: 100%; margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 13px; resize: vertical; }
     .actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
-
-    /* Modal */
     dialog {
       border: 1px solid var(--line);
       border-radius: 16px;
@@ -155,7 +147,6 @@
   </style>
 </head>
 <body>
-  <!-- 簡易密碼門鎖（防君子不防小人，娛樂用途） -->
   <div id="lock-screen">
     <div class="lock-card">
       <h2>🔒 家庭私房點餐</h2>
@@ -228,7 +219,6 @@
   </dialog>
 
   <script>
-    // 預設密碼 SHA-256（預設為 "family888"，可自行替換雜湊值）
     const PASSWORD_SHA256 = "b79d6f5e44691a563b68107cd4aa4c62adf7290f1a1efe8952af281aae030cb4";
     const SESSION_KEY = "family_menu_unlocked_v1";
     const CACHE_KEY = "family_menu_cache_v1";
@@ -243,7 +233,7 @@
       ]
     };
 
-    let menuData = structuredClone(FALLBACK_MENU);
+    let menuData = JSON.parse(JSON.stringify(FALLBACK_MENU));
     let activeCat = "全部";
     let cart = {};
 
@@ -253,13 +243,23 @@
     }
 
     async function unlock() {
-      const val = document.getElementById("pass-input").value.trim();
-      const digest = await sha256Hex(val);
-      if (digest === PASSWORD_SHA256) {
-        sessionStorage.setItem(SESSION_KEY, "1");
-        showApp();
-      } else {
-        document.getElementById("pass-err").textContent = "密碼不正確，請再試一次。";
+      const errEl = document.getElementById("pass-err");
+      errEl.textContent = "";
+      try {
+        const val = (document.getElementById("pass-input").value || "").trim();
+        if (!val) {
+          errEl.textContent = "請先輸入密碼。";
+          return;
+        }
+        const digest = await sha256Hex(val);
+        if (digest === PASSWORD_SHA256) {
+          sessionStorage.setItem(SESSION_KEY, "1");
+          showApp();
+        } else {
+          errEl.textContent = "密碼不正確，請再試一次。";
+        }
+      } catch (err) {
+        errEl.textContent = "解鎖發生錯誤：" + (err && err.message ? err.message : err);
       }
     }
 
@@ -268,6 +268,7 @@
       document.getElementById("app").style.display = "none";
       document.getElementById("lock-screen").style.display = "flex";
       document.getElementById("pass-input").value = "";
+      document.getElementById("pass-err").textContent = "";
     }
 
     function showApp() {
@@ -357,10 +358,7 @@
       const dishesMap = Object.fromEntries((menuData.dishes || []).map(d => [d.id, d]));
       const lines = Object.entries(cart).filter(([, q]) => q > 0).map(([id, q]) => `- ${dishesMap[id]?.name || id} x${q}`);
       const note = document.getElementById("order-note").value.trim();
-      return `【${menuData.restaurantName || "私房點餐"}】
-${lines.join("
-") || "（未選菜）"}${note ? `
-備註：${note}` : ""}`;
+      return `【${menuData.restaurantName || "私房點餐"}】\n${lines.join("\n") || "（未選菜）"}` + (note ? `\n備註：${note}` : "");
     }
 
     function shareWhatsApp() {
@@ -418,6 +416,10 @@ ${lines.join("
       a.click();
       URL.revokeObjectURL(url);
     }
+
+    document.getElementById("pass-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") unlock();
+    });
 
     if (sessionStorage.getItem(SESSION_KEY) === "1") {
       showApp();
