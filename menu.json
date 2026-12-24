@@ -6,53 +6,17 @@
     "全部",
     "肉類",
     "海鮮蛋類",
-    "鍋物主食",
+    "小食",
     "蔬菜豆品"
   ],
   "dishes": [
     {
       "id": "dish-1",
-      "name": "蒜蓉雞翼尖",
-      "category": "肉類",
-      "tag": "下酒必點",
-      "desc": "香煎入味、蒜香濃郁，配飯或追劇都很搭。",
-      "image": "",
-      "available": true
-    },
-    {
-      "id": "dish-2",
-      "name": "蝦乾蒸水蛋",
-      "category": "海鮮蛋類",
-      "tag": "滑嫩",
-      "desc": "蛋液細緻、蝦乾提鮮，淋上熟油與豉油。",
-      "image": "",
-      "available": true
-    },
-    {
-      "id": "dish-3",
-      "name": "醉雞火鍋（清遠雞）",
-      "category": "鍋物主食",
-      "tag": "暖胃",
-      "desc": "酒香醇厚、雞肉嫩滑，適合天冷一起圍爐。",
-      "image": "",
-      "available": true
-    },
-    {
-      "id": "dish-4",
-      "name": "花山烏龍麵",
-      "category": "鍋物主食",
-      "tag": "飽足",
-      "desc": "麵條Q彈吸汁，可依喜好加蛋或青菜。",
-      "image": "",
-      "available": true
-    },
-    {
-      "id": "dish-5",
-      "name": "香煎豆腐",
-      "category": "蔬菜豆品",
-      "tag": "家常",
-      "desc": "外微酥內軟嫩，簡單醬汁就很下飯。",
-      "image": "",
+      "name": "檸檬蝦仁",
+      "category": "小食",
+      "tag": "必點",
+      "desc": "浩子招牌。",
+      "image": "images/檸檬蝦仁.jpg"",
       "available": true
     }
   ]
