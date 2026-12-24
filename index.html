@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>私房家常點餐</title>
+  <style>
+    :root {
+      --bg: #f7f5f0;
+      --card: #ffffff;
+      --ink: #1f2421;
+      --muted: #66706a;
+      --accent: #b85d2b;
+      --accent-ink: #ffffff;
+      --line: #e4dfd5;
+      --ok: #2e7d5b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    /* Password Gate */
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 20px;
+    }
+    .lock-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+      text-align: center;
+    }
+    .lock-card h2 { margin: 0 0 8px; font-size: 20px; }
+    .lock-card p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+    .lock-card input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); width: 100%; }
+    .btn-ghost { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+    .err { color: #b42318; font-size: 13px; min-height: 18px; margin-bottom: 8px; }
+
+    /* App Layout */
+    #app { display: none; max-width: 1180px; margin: 0 auto; padding: 20px 16px 100px; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    header h1 { margin: 0; font-size: 24px; }
+    .meta { font-size: 13px; color: var(--muted); }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .cats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .cat-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .cat-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+    .layout { display: grid; grid-template-columns: 1fr 320px; gap: 20px; align-items: start; }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      .cart-panel { position: fixed; left: 0; right: 0; bottom: 0; border-radius: 18px 18px 0 0; max-height: 68vh; overflow: auto; z-index: 50; box-shadow: 0 -8px 24px rgba(0,0,0,0.12); }
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+    .dish {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .dish-img {
+      height: 140px;
+      background: #ece7dc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 13px;
+      overflow: hidden;
+    }
+    .dish-img img { width: 100%; height: 100%; object-fit: cover; }
+    .dish-body { padding: 12px 14px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .dish-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+    .dish-name { font-weight: 700; font-size: 16px; }
+    .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #f3ece4; color: var(--accent); }
+    .dish-desc { font-size: 13px; color: var(--muted); margin: 0; flex: 1; }
+    .qty-row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+    .qty-ctrl { display: flex; align-items: center; gap: 8px; }
+    .qty-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); cursor: pointer; font-weight: 700; }
+
+    .cart-panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      position: sticky;
+      top: 16px;
+    }
+    .cart-panel h3 { margin: 0 0 12px; font-size: 17px; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+    textarea.note { width: 100%; margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 13px; resize: vertical; }
+    .actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+
+    /* Modal */
+    dialog {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      max-width: 540px;
+      width: calc(100% - 24px);
+      background: var(--card);
+      color: var(--ink);
+    }
+    dialog::backdrop { background: rgba(0,0,0,0.45); }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 13px; margin-bottom: 4px; color: var(--muted); }
+    .field input, .field select, .field textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; }
+    .admin-list { max-height: 220px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; padding: 8px; margin-bottom: 12px; }
+    .admin-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 4px; border-bottom: 1px solid var(--line); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <!-- 簡易密碼門鎖（防君子不防小人，娛樂用途） -->
+  <div id="lock-screen">
+    <div class="lock-card">
+      <h2>🔒 家庭私房點餐</h2>
+      <p>請輸入家裡密碼進入菜單</p>
+      <input id="pass-input" type="password" placeholder="輸入家庭密碼" autocomplete="current-password" />
+      <div id="pass-err" class="err"></div>
+      <button class="btn btn-primary" onclick="unlock()">解鎖進入</button>
+    </div>
+  </div>
+
+  <div id="app">
+    <header>
+      <div>
+        <h1 id="site-title">私房家常點餐</h1>
+        <div class="meta" id="sync-status">載入中...</div>
+      </div>
+      <div class="toolbar">
+        <button class="btn btn-ghost" onclick="loadMenu(true)">重新同步 menu.json</button>
+        <button class="btn btn-ghost" onclick="openAdmin()">主廚後台 / 匯出 JSON</button>
+        <button class="btn btn-ghost" onclick="lockApp()">鎖定</button>
+      </div>
+    </header>
+
+    <div class="cats" id="cats"></div>
+
+    <div class="layout">
+      <div class="grid" id="dishes"></div>
+
+      <aside class="cart-panel">
+        <h3>本次點餐單 (<span id="cart-count">0</span>)</h3>
+        <div id="cart-items"><div class="meta">還沒選菜，點左邊 + 即可加入。</div></div>
+        <textarea id="order-note" class="note" rows="2" placeholder="備註：少鹽、不辣、飯少..."></textarea>
+        <div class="actions">
+          <button class="btn btn-primary" onclick="shareWhatsApp()">複製並分享到 WhatsApp</button>
+          <button class="btn btn-ghost" onclick="clearCart()">清空點餐單</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <dialog id="admin-dialog">
+    <h3>主廚後台（更新後請匯出 menu.json 覆蓋雲端檔案）</h3>
+    <div class="admin-list" id="admin-list"></div>
+    <div class="field">
+      <label>菜名</label>
+      <input id="new-name" placeholder="例如：蝦乾蒸水蛋" />
+    </div>
+    <div class="field">
+      <label>分類</label>
+      <select id="new-cat">
+        <option>肉類</option>
+        <option>海鮮蛋類</option>
+        <option>鍋物主食</option>
+        <option>蔬菜豆品</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>圖片網址（建議放同 repo 的 images/xxx.jpg）</label>
+      <input id="new-img" placeholder="images/egg.jpg" />
+    </div>
+    <div class="field">
+      <label>簡述</label>
+      <input id="new-desc" placeholder="簡單口感或做法說明" />
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-primary" style="width:auto;" onclick="addDish()">新增菜色</button>
+      <button class="btn btn-ghost" onclick="exportJson()">下載 menu.json</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('admin-dialog').close()">關閉</button>
+    </div>
+  </dialog>
+
+  <script>
+    // 預設密碼 SHA-256（預設為 "family888"，可自行替換雜湊值）
+    const PASSWORD_SHA256 = "6f16a5e446b92266810d5d43d708cb30c473dfad8f5b8f7a68356b1b7e5f87c5";
+    const SESSION_KEY = "family_menu_unlocked_v1";
+    const CACHE_KEY = "family_menu_cache_v1";
+
+    const FALLBACK_MENU = {
+      restaurantName: "私房家常點餐",
+      updatedAt: "本機預設",
+      categories: ["全部", "肉類", "海鮮蛋類", "鍋物主食", "蔬菜豆品"],
+      dishes: [
+        { id: "d1", name: "蒜蓉雞翼尖", category: "肉類", tag: "必點", desc: "蒜香濃郁。", image: "", available: true },
+        { id: "d2", name: "蝦乾蒸水蛋", category: "海鮮蛋類", tag: "滑嫩", desc: "蛋香鮮甜。", image: "", available: true }
+      ]
+    };
+
+    let menuData = structuredClone(FALLBACK_MENU);
+    let activeCat = "全部";
+    let cart = {};
+
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function unlock() {
+      const val = document.getElementById("pass-input").value.trim();
+      const digest = await sha256Hex(val);
+      if (digest === PASSWORD_SHA256) {
+        sessionStorage.setItem(SESSION_KEY, "1");
+        showApp();
+      } else {
+        document.getElementById("pass-err").textContent = "密碼不正確，請再試一次。";
+      }
+    }
+
+    function lockApp() {
+      sessionStorage.removeItem(SESSION_KEY);
+      document.getElementById("app").style.display = "none";
+      document.getElementById("lock-screen").style.display = "flex";
+      document.getElementById("pass-input").value = "";
+    }
+
+    function showApp() {
+      document.getElementById("lock-screen").style.display = "none";
+      document.getElementById("app").style.display = "block";
+      loadMenu(false);
+    }
+
+    async function loadMenu(forceRemote) {
+      const statusEl = document.getElementById("sync-status");
+      if (!forceRemote) {
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached) {
+          try { menuData = JSON.parse(cached); renderAll(); } catch (_) {}
+        }
+      }
+      try {
+        const res = await fetch(`./menu.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (Array.isArray(data.dishes)) {
+          menuData = data;
+          localStorage.setItem(CACHE_KEY, JSON.stringify(menuData));
+          statusEl.textContent = `已同步雲端 menu.json（更新：${data.updatedAt || "最新"}）`;
+          renderAll();
+          return;
+        }
+      } catch (err) {
+        statusEl.textContent = `使用快取/預設菜單（未偵測到遠端 menu.json：${err.message}）`;
+        renderAll();
+      }
+    }
+
+    function renderAll() {
+      document.getElementById("site-title").textContent = menuData.restaurantName || "私房家常點餐";
+      const cats = menuData.categories || ["全部", "肉類", "海鮮蛋類", "鍋物主食", "蔬菜豆品"];
+      document.getElementById("cats").innerHTML = cats.map(c =>
+        `<button class="cat-btn ${c === activeCat ? "active" : ""}" onclick="setCat('${c}')">${c}</button>`
+      ).join("");
+
+      const list = (menuData.dishes || []).filter(d => d.available !== false && (activeCat === "全部" || d.category === activeCat));
+      document.getElementById("dishes").innerHTML = list.map(d => {
+        const qty = cart[d.id] || 0;
+        const imgHtml = d.image ? `<img src="${d.image}" alt="${d.name}" loading="lazy" />` : `<span>無照片</span>`;
+        return `
+          <article class="dish">
+            <div class="dish-img">${imgHtml}</div>
+            <div class="dish-body">
+              <div class="dish-top">
+                <span class="dish-name">${d.name}</span>
+                ${d.tag ? `<span class="badge">${d.tag}</span>` : ""}
+              </div>
+              <p class="dish-desc">${d.desc || ""}</p>
+              <div class="qty-row">
+                <span class="meta">${d.category || ""}</span>
+                <div class="qty-ctrl">
+                  <button class="qty-btn" onclick="changeQty('${d.id}', -1)">-</button>
+                  <span>${qty}</span>
+                  <button class="qty-btn" onclick="changeQty('${d.id}', 1)">+</button>
+                </div>
+              </div>
+            </div>
+          </article>`;
+      }).join("") || `<p class="meta">這個分類目前沒有菜色。</p>`;
+      renderCart();
+    }
+
+    function setCat(c) { activeCat = c; renderAll(); }
+    function changeQty(id, delta) {
+      const next = (cart[id] || 0) + delta;
+      if (next <= 0) delete cart[id]; else cart[id] = next;
+      renderAll();
+    }
+    function clearCart() { cart = {}; renderAll(); }
+
+    function renderCart() {
+      const dishesMap = Object.fromEntries((menuData.dishes || []).map(d => [d.id, d]));
+      const entries = Object.entries(cart).filter(([, q]) => q > 0);
+      const totalQty = entries.reduce((s, [, q]) => s + q, 0);
+      document.getElementById("cart-count").textContent = totalQty;
+      document.getElementById("cart-items").innerHTML = entries.length
+        ? entries.map(([id, q]) => `<div class="cart-item"><span>${dishesMap[id]?.name || id}</span><strong>x${q}</strong></div>`).join("")
+        : `<div class="meta">還沒選菜，點左邊 + 即可加入。</div>`;
+    }
+
+    function buildOrderText() {
+      const dishesMap = Object.fromEntries((menuData.dishes || []).map(d => [d.id, d]));
+      const lines = Object.entries(cart).filter(([, q]) => q > 0).map(([id, q]) => `- ${dishesMap[id]?.name || id} x${q}`);
+      const note = document.getElementById("order-note").value.trim();
+      return `【${menuData.restaurantName || "私房點餐"}】
+${lines.join("
+") || "（未選菜）"}${note ? `
+備註：${note}` : ""}`;
+    }
+
+    function shareWhatsApp() {
+      const text = buildOrderText();
+      navigator.clipboard?.writeText(text).catch(() => {});
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+    }
+
+    function openAdmin() {
+      renderAdminList();
+      document.getElementById("admin-dialog").showModal();
+    }
+
+    function renderAdminList() {
+      document.getElementById("admin-list").innerHTML = (menuData.dishes || []).map((d, idx) =>
+        `<div class="admin-row"><span>${d.name}（${d.category}）</span><button class="btn btn-ghost" onclick="removeDish(${idx})">刪除</button></div>`
+      ).join("");
+    }
+
+    function addDish() {
+      const name = document.getElementById("new-name").value.trim();
+      if (!name) return;
+      menuData.dishes.push({
+        id: "dish-" + Date.now(),
+        name,
+        category: document.getElementById("new-cat").value,
+        tag: "新增",
+        image: document.getElementById("new-img").value.trim(),
+        desc: document.getElementById("new-desc").value.trim(),
+        available: true
+      });
+      menuData.updatedAt = new Date().toISOString().slice(0, 10);
+      localStorage.setItem(CACHE_KEY, JSON.stringify(menuData));
+      document.getElementById("new-name").value = "";
+      document.getElementById("new-img").value = "";
+      document.getElementById("new-desc").value = "";
+      renderAdminList();
+      renderAll();
+    }
+
+    function removeDish(idx) {
+      menuData.dishes.splice(idx, 1);
+      menuData.updatedAt = new Date().toISOString().slice(0, 10);
+      localStorage.setItem(CACHE_KEY, JSON.stringify(menuData));
+      renderAdminList();
+      renderAll();
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(menuData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "menu.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    if (sessionStorage.getItem(SESSION_KEY) === "1") {
+      showApp();
+    }
+  </script>
+</body>
+</html>
