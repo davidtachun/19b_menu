@@ -160,7 +160,7 @@
   <div id="app">
     <header>
       <div>
-        <h1 id="site-title">私房家常點餐</h1>
+        <h1 id="site-title">天才廚房</h1>
         <div class="meta" id="sync-status">載入中...</div>
       </div>
       <div class="toolbar">
@@ -222,7 +222,7 @@
     const CACHE_KEY = "family_menu_cache_v1";
 
     const FALLBACK_MENU = {
-      restaurantName: "私房家常點餐",
+      restaurantName: "天才廚房",
       updatedAt: "本機預設",
       categories: ["全部", "肉類", "海鮮蛋類", "鍋物主食", "蔬菜豆品"],
       dishes: [
@@ -301,7 +301,7 @@
     }
 
     function renderAll() {
-      document.getElementById("site-title").textContent = menuData.restaurantName || "私房家常點餐";
+      document.getElementById("site-title").textContent = menuData.restaurantName || "天才廚房";
       const cats = menuData.categories || ["全部", "肉類", "海鮮蛋類", "鍋物主食", "蔬菜豆品"];
       document.getElementById("cats").innerHTML = cats.map(c =>
         `<button class="cat-btn ${c === activeCat ? "active" : ""}" onclick="setCat('${c}')">${c}</button>`
