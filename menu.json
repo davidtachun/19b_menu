@@ -4,8 +4,10 @@
   "restaurantName": "天才廚房",
   "categories": [
     "全部",
+    "主食",
     "肉類",
-    "海鮮蛋類",
+    "海鮮",
+    "蛋類",
     "小食",
     "蔬菜豆品"
   ],
@@ -13,10 +15,127 @@
     {
       "id": "dish-1",
       "name": "檸檬蝦仁",
-      "category": "小食",
+      "category": "海鮮",
       "tag": "必點",
       "desc": "浩子招牌。",
       "image": "image/lemon-shrimp.jpg",
+      "available": true
+    },
+        {
+      "id": "dish-2",
+      "name": "番茄炒蛋",
+      "category": "蛋類",
+      "tag": "",
+      "desc": "",
+      "image": "",
+      "available": true
+    },
+        {
+      "id": "dish-3",
+      "name": "蒸雞蛋羹",
+      "category": "蛋類",
+      "tag": "必點",
+      "desc": "浩子招牌。",
+      "image": "",
+      "available": true
+    },
+        {
+      "id": "dish-4",
+      "name": "醬雞翅",
+      "category": "肉類",
+      "tag": "",
+      "desc": "英子招牌。",
+      "image": "",
+      "available": true
+    },
+        {
+      "id": "dish-5",
+      "name": "炒青菜",
+      "category": "蔬菜豆品",
+      "tag": "",
+      "desc": "",
+      "image": "",
+      "available": true
+    },
+        {
+      "id": "dish-6",
+      "name": "肉碎炒豆角",
+      "category": "肉類",
+      "tag": "",
+      "desc": "",
+      "image": "",
+      "available": true
+    },
+        {
+      "id": "dish-7",
+      "name": "香煎黃花魚",
+      "category": "海鮮",
+      "tag": "",
+      "desc": "",
+      "image": "",
+      "available": true
+    },
+    {
+      "id": "dish-8",
+      "name": "豆豉蒸排骨",
+      "category": "肉類",
+      "tag": "",
+      "desc": "",
+      "image": "",
+      "available": true
+    },
+    {
+      "id": "dish-9",
+      "name": "辣椒炒肉",
+      "category": "肉類",
+      "tag": "",
+      "desc": "",
+      "image": "",
+      "available": true
+    },
+    {
+      "id": "dish-10",
+      "name": "清蒸蝦配醬料",
+      "category": "海鮮",
+      "tag": "",
+      "desc": "",
+      "image": "",
+      "available": true
+    },
+    {
+      "id": "dish-11",
+      "name": "辣椒炒蛋",
+      "category": "蛋類",
+      "tag": "",
+      "desc": "",
+      "image": "",
+      "available": true
+    },
+    {
+      "id": "dish-12",
+      "name": "醬雞爪",
+      "category": "小食",
+      "tag": "",
+      "desc": "",
+      "image": "",
+      "available": true
+    },
+        {
+      "id": "dish-13",
+      "name": "鹹排骨粥",
+      "category": "主食",
+      "tag": "",
+      "desc": "",
+      "image": "",
+      "available": true
+    },
+        {
+      "id": "dish-14",
+      "name": "香煎漢堡扒",
+      "category": "肉類",
+      "tag": "",
+      "desc": "",
+      "image": "",
       "available": true
     }
   ]
